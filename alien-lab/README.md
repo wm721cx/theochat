@@ -28,7 +28,7 @@ lab, player-owned lab plots, fair game passes, and a mobile-first HUD.
 
 ## Quick start
 
-1. Open **`build/AlienLab.rbxlx`** in Roblox Studio (File ▸ Open from File).
+1. Open **`build/AlienLab.rbxl`** (or the identical XML copy `build/AlienLab.rbxlx`) in **Roblox Studio on a computer** via *File ▸ Open from File* — not *New*, and not the Roblox player app.
 2. *Game Settings ▸ Avatar*: **R15** (recommended; R6 works but alien proportions are best on R15).
 3. *Game Settings ▸ Security*: enable **Studio Access to API Services** to test saving (otherwise progress is kept in memory and a warning is printed).
 4. Press **Play** (or *Test ▸ Start* with 2–4 players to test teams/escapes).

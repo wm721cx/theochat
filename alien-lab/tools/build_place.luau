@@ -148,6 +148,8 @@ end
 fs.writeDir("build")
 local xml = roblox.serializePlace(game, true)
 fs.writeFile("build/AlienLab.rbxlx", xml)
+-- binary .rbxl (Roblox Studio's native save format) with identical content
+fs.writeFile("build/AlienLab.rbxl", roblox.serializePlace(game))
 
 -- quick self-check: re-read the file and verify key objects exist
 local check = roblox.deserializePlace(fs.readFile("build/AlienLab.rbxlx"))
@@ -176,5 +178,14 @@ table.sort(groups)
 print(("parts=%d  doors=%d  interactables=%d  signs=%d  sewerLamps=%d"):format(lib.partCount, #m.Doors:GetChildren(), interactables, signs, lamps))
 print("groups: " .. table.concat(groups, " "))
 print(("scripts: %d Script, %d LocalScript, %d ModuleScript"):format(counts.Script, counts.LocalScript, counts.ModuleScript))
-print(("wrote build/AlienLab.rbxlx (%d KB)"):format(math.floor(#xml / 1024)))
+print(("wrote build/AlienLab.rbxlx (%d KB) and build/AlienLab.rbxl"):format(math.floor(#xml / 1024)))
+-- verify the binary file too
+local bin = roblox.deserializePlace(fs.readFile("build/AlienLab.rbxl"))
+local bmap = bin:GetService("Workspace"):FindFirstChild("Map")
+assert(bmap and #bmap:GetDescendants() == #m:GetDescendants(), "binary place mismatch")
+local bsrv = bin:GetService("ServerScriptService"):FindFirstChild("Server")
+local bcli = bin:GetService("StarterPlayer"):FindFirstChildOfClass("StarterPlayerScripts"):FindFirstChild("Client")
+assert(bsrv and bsrv:IsA("Script") and #bsrv.Source > 100, "server script missing in binary")
+assert(bcli and bcli:IsA("LocalScript"), "client script missing in binary")
+print(("binary check ok: %d map objects, server + client scripts present"):format(#bmap:GetDescendants()))
 process.exit(0)
