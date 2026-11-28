@@ -501,5 +501,154 @@ do
 	check(#notifications > 0, "notifications sent")
 end
 
+-- ------------------------------------------------------------------ 4. mocked EscapeService
+section("EscapeService (mocked, real map zones)")
+do
+	local events, drones, recalled = {}, 0, 0
+	local wsAttrs = {}
+	local function newPlayer(name, team)
+		local attrs = { TeamKey = team, RatState = team == "LabRat" and "Contained" or nil }
+		return {
+			Name = name,
+			DisplayName = name,
+			UserId = #name,
+			GetAttribute = function(_, k)
+				return attrs[k]
+			end,
+			SetAttribute = function(_, k, v)
+				attrs[k] = v
+			end,
+		}
+	end
+	local rat = newPlayer("Rat", "LabRat")
+	local guard = newPlayer("Guard", "Security")
+	local players = { rat, guard }
+	local positions = { [rat] = roblox.Vector3.new(75, 4, -60), [guard] = roblox.Vector3.new(0, 4, 0) }
+	local noop = function() end
+	local signal = { Connect = noop }
+	local services = {
+		TeamService = {
+			PlayersOn = function(key)
+				local out = {}
+				for _, p in ipairs(players) do
+					if p:GetAttribute("TeamKey") == key then
+						table.insert(out, p)
+					end
+				end
+				return out
+			end,
+		},
+		CharacterService = {
+			GetRoot = function(p)
+				return { Position = positions[p] }
+			end,
+			SetSpeedMod = noop,
+			ClearSpeedMod = noop,
+		},
+		DataService = { Grant = noop, IncStat = noop },
+		MissionService = {
+			ReportEvent = function(p, ev)
+				events[ev] = (events[ev] or 0) + 1
+			end,
+		},
+		DroneService = {
+			Deploy = function(_, n)
+				drones += n
+			end,
+			ReleaseTarget = noop,
+			RecallAll = function()
+				recalled += 1
+			end,
+		},
+		InteractionService = { CloseCellDoors = noop },
+	}
+	overrides[SHARED .. "Remotes.luau"] = {
+		Get = function()
+			return { FireClient = noop, FireAllClients = noop }
+		end,
+	}
+	local fakeGame = {
+		GetService = function(_, name)
+			if name == "ReplicatedStorage" then
+				return {
+					WaitForChild = function()
+						return setmetatable({}, { __index = function(_, n)
+							return { __path = SHARED .. n .. ".luau" }
+						end })
+					end,
+				}
+			end
+			return { GetPlayers = function()
+				return players
+			end, PlayerRemoving = signal }
+		end,
+	}
+	local fakeWorkspace = {
+		WaitForChild = function()
+			return map
+		end,
+		GetAttribute = function(_, k)
+			return wsAttrs[k]
+		end,
+		SetAttribute = function(_, k, v)
+			wsAttrs[k] = v
+		end,
+		GetServerTimeNow = function()
+			return os.clock()
+		end,
+	}
+	local Escape = loadPath("src/ServerScriptService/Server/Services/EscapeService.luau", {
+		game = fakeGame,
+		workspace = fakeWorkspace,
+		task = { spawn = noop, wait = noop, delay = noop },
+	})
+	Escape.Init(services)
+	local V = roblox.Vector3.new
+
+	Escape.Tick()
+	check(rat:GetAttribute("RatState") == "Contained", "rat in cell stays Contained")
+	check(wsAttrs.AlarmLevel == 0, "no alarm while contained")
+
+	positions[rat] = V(75, 4, 0) -- main hall
+	Escape.Tick()
+	check(rat:GetAttribute("RatState") == "Loose", "leaving the cell block -> Loose")
+	check(events.breakout == 1, "breakout event reported")
+	Escape.Tick()
+	check(wsAttrs.AlarmLevel == 1, "breach alarm level 1")
+
+	positions[rat] = V(-80, -38, 40) -- sewer hub (outside nothing yet, underground)
+	Escape.Tick()
+	check(rat:GetAttribute("RatState") == "Loose", "being in the sewer is not an escape")
+
+	positions[rat] = V(205, 4, 78) -- storm drain exit, outside the fence
+	Escape.Tick()
+	check(rat:GetAttribute("RatState") == "Escaped", "outside the fence -> Escaped")
+	check(events.escape == 1, "escape event reported")
+	check(wsAttrs.RedActive == true and wsAttrs.AlarmLevel == 2, "Red Response activated, alarm 2")
+	check(drones == 2, "no Red players -> 2 drones deployed")
+
+	positions[rat] = V(215, 4, 260) -- inside the Gang Hideout
+	Escape.Tick()
+	check(rat:GetAttribute("RatState") == "Safe", "hideout -> Safe")
+	check(events.safe == 1, "safe event reported")
+	check(rat:GetAttribute("InHideout") == true, "InHideout flag set")
+	Escape.Tick()
+	check(wsAttrs.RedActive == false and recalled >= 1, "response stands down when no escapees remain")
+	check(wsAttrs.AlarmLevel == 0, "alarm cleared")
+
+	-- dies / respawns in a cell (not arrested): the next escape must count again
+	rat:SetAttribute("RatState", "Contained")
+	Escape.ResetFlags(rat)
+	positions[rat] = V(75, 4, 0)
+	Escape.Tick()
+	positions[rat] = V(0, 4, 150)
+	Escape.Tick()
+	check(events.escape == 2, "second escape after respawn is reported again")
+	check(wsAttrs.RedActive == true, "Red Response re-activates on the second escape")
+	-- security can silence a breach alarm
+	local ok = Escape.TryResetAlarm(guard)
+	check(ok == true, "security resets alarm while it is active")
+end
+
 print(("\n%d passed, %d failed"):format(passed, failed))
 process.exit(failed == 0 and 0 or 1)

@@ -76,8 +76,11 @@ local function spawnKeyFor(player)
 		if state == "Safe" then
 			return "RatSafe"
 		end
-		-- dying/respawning while loose sends you back to the cells
+		-- dying/respawning while loose sends you back to the cells (and re-arms escape rewards)
 		player:SetAttribute("RatState", "Contained")
+		if services.EscapeService then
+			services.EscapeService.ResetFlags(player)
+		end
 		return "LabRat"
 	end
 	return Config.Teams[key] and Config.Teams[key].Spawn or "Lobby"

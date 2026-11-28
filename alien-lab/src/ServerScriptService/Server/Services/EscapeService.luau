@@ -203,7 +203,16 @@ local function onSafe(player)
 	end
 end
 
-function EscapeService.OnArrested(rat, officer, wasEscaped)
+-- Called whenever a rat goes back to Contained without an arrest (respawn, team change)
+function EscapeService.ResetFlags(player)
+	rewardFlags[player] = {}
+	player:SetAttribute("InHideout", nil)
+	if services.DroneService then
+		services.DroneService.ReleaseTarget(player)
+	end
+end
+
+function EscapeService.OnArrested(rat, _officer, _wasEscaped)
 	rewardFlags[rat] = {}
 	rat:SetAttribute("InHideout", nil)
 	if services.DroneService then
@@ -254,6 +263,59 @@ function EscapeService.Init(registry)
 	workspace:SetAttribute("RedActive", false)
 end
 
+-- One pass of the escape state machine (runs 4x per second; exposed for tests)
+function EscapeService.Tick()
+	local anyLoose = false
+	for _, p in ipairs(Players:GetPlayers()) do
+		local key = p:GetAttribute("TeamKey")
+		local root = services.CharacterService.GetRoot(p)
+		if key == "LabRat" and root and not p:GetAttribute("Downed") then
+			local pos = root.Position
+			local inHideout = inZone("Hideout", pos)
+			p:SetAttribute("InHideout", inHideout or nil)
+			local state = p:GetAttribute("RatState")
+			if state == "Contained" then
+				if not inZone("CellBlock", pos) and not p:GetAttribute("Protected") then
+					onBreakout(p)
+				end
+			elseif state == "Loose" then
+				anyLoose = true
+				if not inZone("Perimeter", pos) and pos.Y > -12 then
+					onEscaped(p)
+				end
+			elseif state == "Escaped" then
+				if inHideout then
+					onSafe(p)
+				end
+			end
+		elseif key == "LabRat" and p:GetAttribute("RatState") == "Loose" then
+			anyLoose = true
+		end
+		if key ~= "LabRat" and p:GetAttribute("InHideout") then
+			p:SetAttribute("InHideout", nil)
+		end
+	end
+
+	-- red response lifetime
+	if redActive then
+		local still = #escapedRats() > 0
+		if not still or os.clock() >= redUntil then
+			setRedActive(false)
+		end
+	end
+
+	-- alarm level
+	local level = 0
+	if redActive then
+		level = 2
+	elseif anyLoose and os.clock() >= alarmSilencedUntil then
+		level = 1
+	end
+	if workspace:GetAttribute("AlarmLevel") ~= level then
+		workspace:SetAttribute("AlarmLevel", level)
+	end
+end
+
 function EscapeService.Start()
 	Players.PlayerRemoving:Connect(function(p)
 		rewardFlags[p] = nil
@@ -264,54 +326,9 @@ function EscapeService.Start()
 	task.spawn(function()
 		while true do
 			task.wait(0.25)
-			local anyLoose = false
-			for _, p in ipairs(Players:GetPlayers()) do
-				local key = p:GetAttribute("TeamKey")
-				local root = services.CharacterService.GetRoot(p)
-				if key == "LabRat" and root and not p:GetAttribute("Downed") then
-					local pos = root.Position
-					local inHideout = inZone("Hideout", pos)
-					p:SetAttribute("InHideout", inHideout or nil)
-					local state = p:GetAttribute("RatState")
-					if state == "Contained" then
-						if not inZone("CellBlock", pos) and not p:GetAttribute("Protected") then
-							onBreakout(p)
-						end
-					elseif state == "Loose" then
-						anyLoose = true
-						if not inZone("Perimeter", pos) and pos.Y > -12 then
-							onEscaped(p)
-						end
-					elseif state == "Escaped" then
-						if inHideout then
-							onSafe(p)
-						end
-					end
-				elseif key == "LabRat" and p:GetAttribute("RatState") == "Loose" then
-					anyLoose = true
-				end
-				if key ~= "LabRat" and p:GetAttribute("InHideout") then
-					p:SetAttribute("InHideout", nil)
-				end
-			end
-
-			-- red response lifetime
-			if redActive then
-				local still = #escapedRats() > 0
-				if not still or os.clock() >= redUntil then
-					setRedActive(false)
-				end
-			end
-
-			-- alarm level
-			local level = 0
-			if redActive then
-				level = 2
-			elseif anyLoose and os.clock() >= alarmSilencedUntil then
-				level = 1
-			end
-			if workspace:GetAttribute("AlarmLevel") ~= level then
-				workspace:SetAttribute("AlarmLevel", level)
+			local ok, err = pcall(EscapeService.Tick)
+			if not ok then
+				warn("[EscapeService] tick error: " .. tostring(err))
 			end
 		end
 	end)

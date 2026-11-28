@@ -100,6 +100,9 @@ function TeamService.Assign(player, key, opts)
 	-- team-specific state resets
 	if key == "LabRat" then
 		player:SetAttribute("RatState", opts.ratState or "Contained")
+		if services.EscapeService then
+			services.EscapeService.ResetFlags(player)
+		end
 	else
 		player:SetAttribute("RatState", nil)
 	end

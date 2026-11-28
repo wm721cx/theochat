@@ -83,7 +83,7 @@ src/StarterPlayerScripts/Client    init.client.luau + Controllers/ (17 controlle
 tools/build_place.luau      builds the place (map + lighting + scripts) with Lune
 tools/map/*.luau            map generator (facility, exterior, sewer, district)
 tools/blender/*.py          Blender: alien family models/renders, 3D map renders
-tests/run_tests.luau        785 automated checks
+tests/run_tests.luau        803 automated checks
 art/                        renders, top-down maps, alien FBX/GLB/.blend
 default.project.json        optional Rojo mapping for live-syncing scripts
 ```
@@ -126,7 +126,7 @@ Dark charcoal panels with thick dark outlines and moderate rounding, chunky "stu
 Verified here:
 - every Luau file compiles with the real Luau compiler; `selene` lint: 0 errors;
 - the place file is generated and re-read successfully; 2,265 parts, 19 doors, 85 interactables, 0 invalid transforms;
-- `tests/run_tests.luau`: **785 checks pass** — lab-grid rules, XP/tier curves, every mission objective/marker exists in the map in sufficient numbers, every interactable group has a server handler, every link/door team/remote/tool/prop is defined, plus a mocked end-to-end MissionService run (accept, progress, duplicate rejection, alt steps, rewards, weapon unlock, chain auto-advance, team change).
+- `tests/run_tests.luau`: **803 checks pass** — lab-grid rules, XP/tier curves, every mission objective/marker exists in the map in sufficient numbers, every interactable group has a server handler, every link/door team/remote/tool/prop is defined, plus a mocked end-to-end MissionService run (accept, progress, duplicate rejection, alt steps, rewards, weapon unlock, chain auto-advance, team change) and a mocked escape run against the real map zones (cell → hall → sewer → storm drain → Hideout → respawn → re-escape, Red Response + drone fallback, alarm levels).
 
 **Not** verified (needs Roblox Studio, which can't run in this Linux cloud environment):
 - live play-testing in Studio, multiplayer sessions and real phones/tablets;
