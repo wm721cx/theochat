@@ -1,0 +1,3 @@
+build/parts.json
+art/map/*.png
+!art/map/*.jpg
