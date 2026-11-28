@@ -304,6 +304,31 @@ return function(ctx)
 		Text = "HIGH SCORE: 'XQZ-7' — 999,999. You're pretty sure that's one of the aliens.",
 	})
 	lib.light(lib.neon(hide, "HideLamp", V3.new(20, 0.4, 1.4), CF.new(215, 18.6, 262), rgb(255, 210, 240)), rgb(255, 200, 235), 40, 1)
+	-- more hangout dressing so the Hideout feels lived-in
+	block(hide, "PoolTable", 228, 1, 250, 244, 3.2, 258, rgb(90, 60, 40), M.WoodPlanks)
+	block(hide, "PoolFelt", 228.6, 3.2, 250.6, 243.4, 3.4, 257.4, rgb(40, 150, 90), M.Fabric)
+	for i, c in ipairs({ C.Yellow, C.Red, C.Blue, C.Orange }) do
+		lib.ball(hide, "PoolBall", 232 + i * 2, 3.9, 253 + (i % 2), 0.9, c, M.SmoothPlastic)
+	end
+	lib.shelf(hide, 259, 1, 266, 90, 10)
+	lib.shelf(hide, 259, 1, 280, 90, 10)
+	lib.crate(hide, 177, 1, 248, 4, C.Pink, 10)
+	lib.crate(hide, 177, 1, 253, 4, C.Wood, -8)
+	lib.crate(hide, 177, 5, 250, 4, C.Purple, 25)
+	block(hide, "TVWall", 196, 4, 300.6, 214, 13, 301, C.Dark, M.SmoothPlastic)
+	lib.neon(hide, "TVScreen", V3.new(16, 7.4, 0.1), CF.new(205, 8.5, 300.5), C.Cyan)
+	lib.sign(hide, "GANG TV • CH.7", V3.new(205, 14.2, 300.5), V3.new(0, 0, -1), 10, 1.4, { bg = C.Pink, color = C.Dark })
+	lib.sign(hide, "MOST WANTED\nEscapees welcome • Red Response NOT", V3.new(173.2, 9, 278), V3.new(1, 0, 0), 12, 4, { bg = rgb(40, 20, 50), color = C.Yellow })
+	lib.sign(hide, "★ CREW ★", V3.new(260.8, 12, 250), V3.new(-1, 0, 0), 10, 2.4, { bg = rgb(40, 20, 50), color = C.Pink })
+	for _, p in ipairs({ { 190, 236 }, { 240, 236 }, { 190, 292 }, { 240, 292 } }) do
+		lib.light(lib.neon(hide, "HangLamp", V3.new(2, 1.2, 2), CF.new(p[1], 16, p[2]), rgb(255, 170, 230)), rgb(255, 180, 230), 22, 0.8)
+		block(hide, "LampCord", p[1] - 0.1, 16.6, p[2] - 0.1, p[1] + 0.1, 19, p[2] + 0.1, C.Char, M.SmoothPlastic)
+	end
+	lib.barrel(hide, 182, 1, 232, C.Orange)
+	lib.neon(hide, "BarrelFire", V3.new(2, 0.4, 2), CF.new(182, 5.2, 232), rgb(255, 150, 40))
+	lib.bench(hide, 222, 1, 290, 0, rgb(140, 60, 160))
+	lib.plant(hide, 258, 1, 298)
+	lib.plant(hide, 176, 1, 298)
 	lib.spawnPad(spawns, "Gang", 235, 1, 280)
 	lib.spawnPad(spawns, "Gang", 242, 1, 272)
 	lib.spawnPad(spawns, "RatSafe", 200, 1, 285)

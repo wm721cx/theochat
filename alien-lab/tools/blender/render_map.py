@@ -17,6 +17,7 @@ from mathutils import Matrix, Vector
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 SRC = args[0] if args else "build/parts.json"
 OUT = args[1] if len(args) > 1 else "art/map"
+ONLY = args[2].split(",") if len(args) > 2 else None  # optional: render only these shot prefixes
 os.makedirs(OUT, exist_ok=True)
 
 P = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
@@ -164,6 +165,8 @@ def visible(pred):
 
 
 def shot(name, pred, frm, to, lens=35, samples=64):
+    if ONLY and not any(name.startswith(o) for o in ONLY):
+        return
     visible(pred)
     look(frm, to, lens)
     scene.cycles.samples = samples

@@ -12,7 +12,7 @@ lab, player-owned lab plots, fair game passes, and a mobile-first HUD.
 **الملف الجاهز:** `build/AlienLab.rbxlx` — افتحه مباشرة في Roblox Studio (File ▸ Open) واضغط Play.
 
 **ماذا يحتوي:**
-- **الخريطة كاملة (2,265 قطعة، خفيفة للجوال):** المنشأة البيضاء/السماوية (لوبي، قاعة رئيسية، أمن + مخزن أسلحة + ميدان رماية، مختبرات A/B، زنازين + غرف احتواء + غرفة التحوّل، غرفة الطاقة + خزنة Sector C، رصيف التحميل)، السور والبوابة وأبراج الحراسة، مقر **Red Response**، منطقة الخردة، **مخبأ العصابة**، شبكة **مجاري كرتونية** و**مختبر فضائي سري** تحت الأرض خلف جدار سري، و**حيّ المختبرات** (12 قطعة أرض متجاورة).
+- **الخريطة كاملة (2,318 قطعة، خفيفة للجوال):** المنشأة البيضاء/السماوية (لوبي، قاعة رئيسية، أمن + مخزن أسلحة + ميدان رماية، مختبرات A/B، زنازين + غرف احتواء + غرفة التحوّل، غرفة الطاقة + خزنة Sector C، رصيف التحميل)، السور والبوابة وأبراج الحراسة، مقر **Red Response**، منطقة الخردة، **مخبأ العصابة**، شبكة **مجاري كرتونية** و**مختبر فضائي سري** تحت الأرض خلف جدار سري، و**حيّ المختبرات** (12 قطعة أرض متجاورة).
 - **5 فرق:** Lab Rat، Scientist، Security، Red Response، Gang — مع تحقق كامل من السيرفر.
 - **دورة الهروب:** محتجز ← خارج الزنازين (إنذار) ← خارج السور (هروب + تفعيل Red Response) ← وصول للمخبأ (آمن + مكافأة كبيرة). إذا لا يوجد لاعبين في Red Response تنطلق **درونات** من المقر (ليس فوق الهارب).
 - **5 أشكال فضائية** (Basic / Fast / Strong / Flying / Teleport) بقدرات و cooldown من السيرفر وتحوّل بمؤثرات ~1.2 ثانية.
@@ -22,7 +22,7 @@ lab, player-owned lab plots, fair game passes, and a mobile-first HUD.
 - **حفظ تقدّم** عبر DataStore (فعّل *Studio Access to API Services* للتجربة في Studio).
 - **نماذج Blender** للعائلة الفضائية: `art/aliens/*.fbx` و `*.glb` + صور.
 
-**ملاحظة صادقة:** لم أستطع تشغيل Roblox Studio هنا (بيئة سحابية لينكس)، لذلك تم التحقق بالـcompiler والـlinter و785 اختبار آلي وإعادة قراءة ملف المكان — لكن **التجربة الفعلية في Studio (لاعبين متعددين + جوال) لازم تتم عندك**. التفاصيل في قسم "What was / wasn't verified".
+**ملاحظة صادقة:** لم أستطع تشغيل Roblox Studio هنا (بيئة سحابية لينكس)، لذلك تم التحقق بالـcompiler والـlinter و803 اختبار آلي وإعادة قراءة ملف المكان — لكن **التجربة الفعلية في Studio (لاعبين متعددين + جوال) لازم تتم عندك**. التفاصيل في قسم "What was / wasn't verified".
 
 ---
 
@@ -68,10 +68,15 @@ Mobile: thumbstick + on-screen ability buttons (right, above jump), hotbar (bott
 
 ## Map
 
-![surface](art/map_topdown_surface.png)
-![underground](art/map_topdown_underground.png)
+![surface](art/map_topdown_surface.jpg)
+![underground](art/map_topdown_underground.jpg)
 
-Compact (~720 × 500 studs). Facility in the middle; Lab District west; Red HQ north-east; scrapyard + Gang Hideout south-east; the sewer runs under it all (utility hatch → pump station → storm drain outside the fence → Hideout basement) with the secret lab under the containment wing. 3D previews are in `art/map/`.
+![overview](art/map/01_overview.jpg)
+![facility cutaway](art/map/02_facility_cutaway.jpg)
+![sewer and secret lab](art/map/04_sewer_secret_lab.jpg)
+![gang hideout](art/map/05_hideout.jpg)
+
+Compact (~720 × 500 studs). Facility in the middle; Lab District west; Red HQ north-east; scrapyard + Gang Hideout south-east; the sewer runs under it all (utility hatch → pump station → storm drain outside the fence → Hideout basement) with the secret lab under the containment wing. 3D previews (rendered in Blender from the generated place file) are in `art/map/`.
 
 ## Project layout
 
@@ -125,7 +130,7 @@ Dark charcoal panels with thick dark outlines and moderate rounding, chunky "stu
 
 Verified here:
 - every Luau file compiles with the real Luau compiler; `selene` lint: 0 errors;
-- the place file is generated and re-read successfully; 2,265 parts, 19 doors, 85 interactables, 0 invalid transforms;
+- the place file is generated and re-read successfully; 2,318 parts, 19 doors, 85 interactables, 0 invalid transforms;
 - `tests/run_tests.luau`: **803 checks pass** — lab-grid rules, XP/tier curves, every mission objective/marker exists in the map in sufficient numbers, every interactable group has a server handler, every link/door team/remote/tool/prop is defined, plus a mocked end-to-end MissionService run (accept, progress, duplicate rejection, alt steps, rewards, weapon unlock, chain auto-advance, team change) and a mocked escape run against the real map zones (cell → hall → sewer → storm drain → Hideout → respawn → re-escape, Red Response + drone fallback, alarm levels).
 
 **Not** verified (needs Roblox Studio, which can't run in this Linux cloud environment):

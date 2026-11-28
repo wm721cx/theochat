@@ -51,5 +51,5 @@ def render(name, pred, title):
     img.save(name)
     print("saved", name, len(sel), "parts")
 
-render("art/map_topdown_surface.png", lambda p: top(p) > -3 and p["p"][1] < 60 and "Roof" not in p["n"] and "Ceiling" not in p["n"], "ALIEN LAB - surface (roofs hidden)")
-render("art/map_topdown_underground.png", lambda p: p["p"][1] < -5 and "Ceiling" not in p["n"], "ALIEN LAB - sewer + secret lab (ceilings hidden)")
+render("art/map_topdown_surface.jpg", lambda p: top(p) > -3 and p["p"][1] < 60 and "Roof" not in p["n"] and "Ceiling" not in p["n"], "ALIEN LAB - surface (roofs hidden)")
+render("art/map_topdown_underground.jpg", lambda p: p["p"][1] < -5 and "Ceiling" not in p["n"], "ALIEN LAB - sewer + secret lab (ceilings hidden)")
