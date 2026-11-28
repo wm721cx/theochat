@@ -76072,6 +76072,7 @@ local rot = 0
 local ghost
 local current -- {plotIndex, cx, cz, valid}
 local panel, statusLabel
+local buttons = {} -- UIKit button APIs (never store custom keys on Instances)
 local selection
 local hoverItem
 local conns = {}
@@ -76306,8 +76307,8 @@ function BuildController.Begin(newItem, newMode)
 	else
 		clearGhost()
 	end
-	panel.Mode.SetText(mode == "place" and "DELETE MODE" or "PLACE MODE")
-	panel.Place.SetText(mode == "place" and "PLACE" or "REMOVE")
+	buttons.Mode.SetText(mode == "place" and "DELETE MODE" or "PLACE MODE")
+	buttons.Place.SetText(mode == "place" and "PLACE" or "REMOVE")
 
 	local lastPos = UserInputService:GetMouseLocation()
 	table.insert(conns, RunService.RenderStepped:Connect(function()
@@ -76378,11 +76379,11 @@ function BuildController.Start(reg)
 	})
 	local row = UIKit.New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -20, 0, 60), Position = UDim2.fromOffset(10, 44), Parent = panel })
 	UIKit.List(row, 10, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center)
-	panel.Rotate = UIKit.Button({ Text = "ROTATE (R)", Theme = "Cyan", Size = UDim2.fromOffset(140, 56), Order = 1, Parent = row, OnClick = function()
+	buttons.Rotate = UIKit.Button({ Text = "ROTATE (R)", Theme = "Cyan", Size = UDim2.fromOffset(140, 56), Order = 1, Parent = row, OnClick = function()
 		rot = (rot + 1) % 4
 	end })
-	panel.Place = UIKit.Button({ Text = "PLACE", Theme = "Green", Size = UDim2.fromOffset(140, 56), Order = 2, Parent = row, OnClick = confirm })
-	panel.Mode = UIKit.Button({ Text = "DELETE MODE", Theme = "Red", Size = UDim2.fromOffset(160, 56), Order = 3, Parent = row, OnClick = function()
+	buttons.Place = UIKit.Button({ Text = "PLACE", Theme = "Green", Size = UDim2.fromOffset(140, 56), Order = 2, Parent = row, OnClick = confirm })
+	buttons.Mode = UIKit.Button({ Text = "DELETE MODE", Theme = "Red", Size = UDim2.fromOffset(160, 56), Order = 3, Parent = row, OnClick = function()
 		BuildController.Begin(itemId or "FloorTile", mode == "place" and "delete" or "place")
 	end })
 	UIKit.Button({ Text = "DONE (X)", Theme = "Dark", Size = UDim2.fromOffset(140, 56), Order = 4, Parent = row, OnClick = BuildController.Stop })
