@@ -25,6 +25,7 @@ local ORDER = {
 	"AnimController",
 	"WorldClient",
 	"Tutorial",
+	"SelfTestUI",
 }
 
 local registry = {}

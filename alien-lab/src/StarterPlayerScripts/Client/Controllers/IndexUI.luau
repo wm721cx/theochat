@@ -134,6 +134,12 @@ function IndexUI.RenderSettings()
 			registry.Tutorial.Run(true)
 		end
 	end })
+	if game:GetService("RunService"):IsStudio() and registry.SelfTestUI then
+		UIKit.Button({ Text = "🧪 RUN SELF-TEST (Studio only)", Theme = "Green", Size = UDim2.fromOffset(360, 54), Order = 5, Parent = settingsList, OnClick = function()
+			settingsWindow.Close()
+			registry.SelfTestUI.Run()
+		end })
+	end
 end
 
 function IndexUI.Start(reg)

@@ -456,6 +456,20 @@ local function release(player)
 	updateSign(plot)
 end
 
+function LabService.Action(player, req)
+	if typeof(req) ~= "table" or typeof(req.action) ~= "string" then
+		return false, "Bad request"
+	end
+	if not services.DataService.IsReady(player) then
+		return false, "Loading..."
+	end
+	local fn = actions[req.action]
+	if not fn then
+		return false, "Unknown action"
+	end
+	return fn(player, req)
+end
+
 function LabService.OnLabLevelChanged(player)
 	local plot = plots[plotOf[player]]
 	if plot then
@@ -517,17 +531,7 @@ function LabService.Start()
 		if not limiter(player) then
 			return false, "Slow down"
 		end
-		if typeof(req) ~= "table" or typeof(req.action) ~= "string" then
-			return false, "Bad request"
-		end
-		if not services.DataService.IsReady(player) then
-			return false, "Loading..."
-		end
-		local fn = actions[req.action]
-		if not fn then
-			return false, "Unknown action"
-		end
-		return fn(player, req)
+		return LabService.Action(player, req)
 	end
 
 	-- passive research from lab equipment

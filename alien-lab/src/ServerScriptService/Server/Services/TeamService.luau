@@ -139,6 +139,16 @@ function TeamService.Assign(player, key, opts)
 	return true
 end
 
+-- back to "no team" (lobby). Used by the Studio self-test to restore the tester.
+function TeamService.Unassign(player)
+	player.Team = nil
+	player.Neutral = true
+	player:SetAttribute("TeamKey", "")
+	player:SetAttribute("RatState", nil)
+	TeamService.RefreshTier(player)
+	player:LoadCharacter()
+end
+
 local function onChooseTeam(player, key)
 	if typeof(key) ~= "string" or not Config.Teams[key] then
 		return false, "Unknown team"

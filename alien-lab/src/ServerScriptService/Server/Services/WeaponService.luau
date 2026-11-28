@@ -485,6 +485,9 @@ local function onFire(player, weaponId, origin, direction)
 	end
 end
 
+-- same path as the WeaponFire remote (used by the Studio self-test)
+WeaponService.Fire = onFire
+
 function WeaponService.Init(registry)
 	services = registry
 end

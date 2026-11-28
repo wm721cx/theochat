@@ -89,6 +89,9 @@ function Tutorial.Run(force)
 		return
 	end
 	local done = State.Get("tutorial") or {}
+	if player:GetAttribute("SelfTesting") and not force then
+		return
+	end
 	if done[key] and not force then
 		return
 	end

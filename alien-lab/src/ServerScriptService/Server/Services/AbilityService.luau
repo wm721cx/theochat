@@ -214,6 +214,9 @@ local function onUse(player, ability, aim)
 	end
 end
 
+-- same path as the UseAbility remote (used by the Studio self-test)
+AbilityService.Use = onUse
+
 function AbilityService.Init(registry)
 	services = registry
 end

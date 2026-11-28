@@ -819,6 +819,9 @@ local function wire(part)
 	end)
 end
 
+-- same path as a ProximityPrompt trigger (used by the Studio self-test)
+InteractionService.Trigger = onTriggered
+
 function InteractionService.OnMissionFailed(player, missionId)
 	if player:GetAttribute("Carrying") == "Cargo" then
 		player:SetAttribute("Carrying", nil)

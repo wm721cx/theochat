@@ -193,6 +193,31 @@ local function promptPass(player, key)
 	return true
 end
 
+function ShopService.Action(player, req)
+	if typeof(req) ~= "table" or typeof(req.action) ~= "string" then
+		return false, "Bad request"
+	end
+	if not services.DataService.IsReady(player) then
+		return false, "Loading..."
+	end
+	if req.action == "buyForm" and typeof(req.form) == "string" then
+		return buyForm(player, req.form)
+	elseif req.action == "equipForm" and typeof(req.form) == "string" then
+		return equipForm(player, req.form)
+	elseif req.action == "promptPass" and typeof(req.key) == "string" then
+		return promptPass(player, req.key)
+	elseif req.action == "setSkin" and typeof(req.skin) == "string" then
+		return setSkin(player, req.skin)
+	elseif req.action == "toggleTrail" then
+		local data = services.DataService.Get(player)
+		data.settings.vipTrail = not (data.settings.vipTrail ~= false)
+		services.DataService.Sync(player, { "settings" })
+		ShopService.ApplyCosmetics(player)
+		return true
+	end
+	return false, "Unknown action"
+end
+
 function ShopService.Init(registry)
 	services = registry
 end
@@ -220,28 +245,7 @@ function ShopService.Start()
 		if not limiter(player) then
 			return false, "Slow down"
 		end
-		if typeof(req) ~= "table" or typeof(req.action) ~= "string" then
-			return false, "Bad request"
-		end
-		if not services.DataService.IsReady(player) then
-			return false, "Loading..."
-		end
-		if req.action == "buyForm" and typeof(req.form) == "string" then
-			return buyForm(player, req.form)
-		elseif req.action == "equipForm" and typeof(req.form) == "string" then
-			return equipForm(player, req.form)
-		elseif req.action == "promptPass" and typeof(req.key) == "string" then
-			return promptPass(player, req.key)
-		elseif req.action == "setSkin" and typeof(req.skin) == "string" then
-			return setSkin(player, req.skin)
-		elseif req.action == "toggleTrail" then
-			local data = services.DataService.Get(player)
-			data.settings.vipTrail = not (data.settings.vipTrail ~= false)
-			services.DataService.Sync(player, { "settings" })
-			ShopService.ApplyCosmetics(player)
-			return true
-		end
-		return false, "Unknown action"
+		return ShopService.Action(player, req)
 	end
 
 	Remotes.Get("Emote").OnServerEvent:Connect(function(player, name)

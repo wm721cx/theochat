@@ -18,6 +18,7 @@ local ORDER = {
 	"WeaponService",
 	"LabService",
 	"WorldService",
+	"SelfTestService", -- Studio-only automated test (Menu > RUN SELF-TEST)
 }
 
 local services = {}

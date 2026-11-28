@@ -14,6 +14,7 @@ local EVENTS = {
 	"Emote", -- C->S  emoteName
 	"TutorialDone", -- C->S  teamKey
 	"WorldState", -- S->C  {alarm=, redActive=, escapees=...}
+	"SelfTest", -- C->S start (Studio only); S->C progress lines
 }
 
 local FUNCTIONS = {
